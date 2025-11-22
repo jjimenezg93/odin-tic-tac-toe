@@ -4,6 +4,32 @@
   list-style-type: none;
 
   --color-background-primary-light: rgb(226, 232, 240);
-  --color-text-primary-light: rgb(0, 0, 0);
-  --color-text-secondary-light: rgb(99, 99, 99);
+  --color-primary-light: rgb(0, 0, 0);
+  --color-secondary-light: rgb(99, 99, 99);
+
+  background-color: var(--color-background-primary-light);
+}
+
+main {
+  display: grid;
+
+  justify-content: center;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  max-width: fit-content;
+  max-height: fit-content;
+}
+
+.board-cell {
+  background-color: var(--color-secondary-light);
+  width: 100px;
+  height: 100px;
+  border-width: 2px;
+  border-color: black;
+  outline-width: thick;
+  border-style: solid;
 }

@@ -65,6 +65,18 @@ const board = (() => {
       }
     }
   };
+  let boardElem = document.getElementById("board");
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      let cellElem = document.createElement("div");
+      cellElem.classList.add("board-cell");
+      cellElem.dataset.row = i;
+      cellElem.dataset.col = j;
+
+      boardElem.append(cellElem);
+    }
+  }
+
   return { addMark, getWinner, reset };
 })();
 
