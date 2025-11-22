@@ -1,6 +1,10 @@
 const playerFactory = ((name, mark) => {
   const players = new Array();
 
+  // We don't create players from JS because the game
+  // is designed for 2 players. Could extend this
+
+  // TODO: Should sync the name with the HTML editable text
   const createPlayer = (name, mark) => {
     id = crypto.randomUUID();
     newPlayer = { name, id, mark };
@@ -16,7 +20,19 @@ const playerFactory = ((name, mark) => {
     return players[turn % players.length].mark;
   };
 
-  return { createPlayer, getPlayerMark };
+  const markWinner = (mark) => {
+    document
+      .querySelector(`#players > span[data-mark="${mark}"]`)
+      .classList.add("winner");
+  };
+
+  const clearWinner = () => {
+    document
+      .querySelectorAll("#players > *")
+      .forEach((e) => e.classList.remove("winner"));
+  };
+
+  return { createPlayer, getPlayerMark, markWinner, clearWinner };
 })();
 
 const board = (() => {
@@ -105,6 +121,7 @@ const board = (() => {
     }
     currentTurn = 0;
     draw();
+    playerFactory.clearWinner();
   };
   const draw = () => {
     let boardElem = document.getElementById("board");
@@ -122,8 +139,10 @@ const board = (() => {
             return;
           }
           addMark(i, j, playerFactory.getPlayerMark(currentTurn++));
-          if (checkScore() !== -1) {
+          let winnerMark = checkScore();
+          if (winnerMark !== -1) {
             currentTurn = -1;
+            playerFactory.markWinner(winnerMark);
           }
         });
 
