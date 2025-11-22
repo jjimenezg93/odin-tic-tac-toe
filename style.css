@@ -26,10 +26,25 @@ main {
 
 .board-cell {
   background-color: var(--color-secondary-light);
+
   width: 100px;
   height: 100px;
+
   border-width: 2px;
   border-color: black;
-  outline-width: thick;
   border-style: solid;
+
+  display: grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.board-cell > p {
+  background-color: transparent;
+
+  color: white;
+}
+
+.winner {
+  background-color: rgb(92, 190, 94);
 }

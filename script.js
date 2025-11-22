@@ -1,24 +1,36 @@
-const playerFactory = ((name, markType) => {
-  const players = {};
-  const createPlayer = (name, markType) => {
+const playerFactory = ((name, mark) => {
+  const players = new Array();
+
+  const createPlayer = (name, mark) => {
     id = crypto.randomUUID();
-    newPlayer = { name, id, markType };
-    if (markType in players) {
-      console.error(`Player with mark type '${markType}' already exists`);
+    newPlayer = { name, id, mark };
+    if (players.some((p) => p.mark == mark)) {
+      console.error(`Player for mark '${mark}' already exists`);
       return undefined;
     }
-    players[markType] = newPlayer;
+    players.push(newPlayer);
     return newPlayer;
   };
-  return createPlayer;
+
+  const getPlayerMark = (turn) => {
+    return players[turn % players.length].mark;
+  };
+
+  return { createPlayer, getPlayerMark };
 })();
 
 const board = (() => {
-  let boardData = new Array(3).fill(new Array(3).fill(-1));
+  let boardData = Array.from({ length: 3 }, () => new Array(3).fill(-1));
+
+  let currentTurn = 0;
+
   const addMark = (x, y, mark) => {
     boardData[x][y] = mark;
+    document.querySelector(
+      `.board-cell[data-row="${x}"][data-col="${y}"] > p`
+    ).textContent = mark;
   };
-  const getWinner = () => {
+  const checkScore = () => {
     // TODO: Optimize search e.g. based on last move only
     // Rows
     for (let i = 0; i < 3; i++) {
@@ -27,6 +39,9 @@ const board = (() => {
         boardData[i][0] === boardData[i][1] &&
         boardData[i][0] === boardData[i][2]
       ) {
+        document
+          .querySelectorAll(`.board-cell[data-row="${i}"]`)
+          .forEach((e) => e.classList.add("winner"));
         return boardData[i][0];
       }
     }
@@ -37,6 +52,9 @@ const board = (() => {
         boardData[1][i] === boardData[0][i] &&
         boardData[2][i] === boardData[0][i]
       ) {
+        document
+          .querySelectorAll(`.board-cell[data-col="${i}"]`)
+          .forEach((e) => e.classList.add("winner"));
         return boardData[0][i];
       }
     }
@@ -46,6 +64,15 @@ const board = (() => {
       boardData[0][0] === boardData[1][1] &&
       boardData[0][0] === boardData[2][2]
     ) {
+      document
+        .querySelector(".board-cell[data-row='0'][data-col='0']")
+        .classList.add("winner");
+      document
+        .querySelector(".board-cell[data-row='1'][data-col='1']")
+        .classList.add("winner");
+      document
+        .querySelector(".board-cell[data-row='2'][data-col='2']")
+        .classList.add("winner");
       return boardData[0];
     }
     // Reverse diagonal
@@ -54,6 +81,15 @@ const board = (() => {
       boardData[0][2] === boardData[1][1] &&
       boardData[0][2] === boardData[2][0]
     ) {
+      document
+        .querySelector(".board-cell[data-row='0'][data-col='2']")
+        .classList.add("winner");
+      document
+        .querySelector(".board-cell[data-row='1'][data-col='1']")
+        .classList.add("winner");
+      document
+        .querySelector(".board-cell[data-row='2'][data-col='0']")
+        .classList.add("winner");
       return boardData[0][2];
     }
     return -1;
@@ -62,27 +98,47 @@ const board = (() => {
     for (let i = 0; i < 3; i++) {
       for (let j = 0; j < 3; j++) {
         boardData[i][j] = -1;
+        document.querySelector(
+          `.board-cell[data-row="${i}"][data-col="${j}"] > p`
+        ).textContent = null;
+      }
+    }
+    currentTurn = 0;
+    draw();
+  };
+  const draw = () => {
+    let boardElem = document.getElementById("board");
+    boardElem.replaceChildren();
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        let cellElem = document.createElement("div");
+        cellElem.classList.add("board-cell");
+        cellElem.dataset.row = i;
+        cellElem.dataset.col = j;
+        cellElem.append(document.createElement("p"));
+
+        cellElem.addEventListener("click", (event) => {
+          if (boardData[i][j] !== -1 || currentTurn < 0) {
+            return;
+          }
+          addMark(i, j, playerFactory.getPlayerMark(currentTurn++));
+          if (checkScore() !== -1) {
+            currentTurn = -1;
+          }
+        });
+
+        boardElem.append(cellElem);
       }
     }
   };
-  let boardElem = document.getElementById("board");
-  for (let i = 0; i < 3; i++) {
-    for (let j = 0; j < 3; j++) {
-      let cellElem = document.createElement("div");
-      cellElem.classList.add("board-cell");
-      cellElem.dataset.row = i;
-      cellElem.dataset.col = j;
 
-      boardElem.append(cellElem);
-    }
-  }
-
-  return { addMark, getWinner, reset };
+  return { draw, addMark, checkScore, reset };
 })();
 
 const game = (() => {
-  playerFactory("A", "X");
-  playerFactory("B", "O");
+  playerFactory.createPlayer("A", "X");
+  playerFactory.createPlayer("B", "O");
+  board.draw();
 })();
 
 game;
