@@ -1,0 +1,9 @@
+* {
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+
+  --color-background-primary-light: rgb(226, 232, 240);
+  --color-text-primary-light: rgb(0, 0, 0);
+  --color-text-secondary-light: rgb(99, 99, 99);
+}
